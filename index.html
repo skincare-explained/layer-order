@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Layer Order Chart</title>
+<meta name="description" content="Thinnest first, thickest last: a morning and night skincare order, how many layers is enough, and picks for each step.">
+<meta property="og:title" content="Layer Order Chart">
+<meta property="og:description" content="Thinnest first, thickest last: a morning and night skincare order, how many layers is enough, and picks for each step.">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* iOS inset-grouped layout: large title, segmented control for morning, night and how many, grouped lists. */
+  :root {
+    --bg: #f2f2f7;
+    --cell: #ffffff;
+    --label: #000000;
+    --label2: rgba(60, 60, 67, 0.6);
+    --label3: rgba(60, 60, 67, 0.3);
+    --sep: rgba(60, 60, 67, 0.29);
+    --fill: rgba(120, 120, 128, 0.12);
+    --press: #e5e5ea;
+    --tint: #007aff;
+    --tint-fill: rgba(0, 122, 255, 0.12);
+    --red: #ff3b30;
+    --bar: rgba(242, 242, 247, 0.8);
+    --thumb: #ffffff;
+    --tan-1: #f3dccb;
+    --tan-2: #e6b496;
+    --sage: #cfdcc2;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000; --cell: #1c1c1e; --label: #ffffff; --label2: rgba(235, 235, 245, 0.6);
+      --label3: rgba(235, 235, 245, 0.3); --sep: rgba(84, 84, 88, 0.65); --fill: rgba(118, 118, 128, 0.24);
+      --press: #2c2c2e; --tint: #0a84ff; --tint-fill: rgba(10, 132, 255, 0.18); --red: #ff453a;
+      --bar: rgba(22, 22, 24, 0.78); --thumb: #636366; --tan-1: #e9cdb9; --tan-2: #d9a688;
+      --sage: #a9bb98; color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--label); font-family: var(--font); font-size: 17px; line-height: 1.35; letter-spacing: -0.01em; }
+  a { color: var(--tint); text-decoration: none; }
+  p { margin: 0; }
+  :focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; border-radius: 8px; }
+
+  /* nav bar: small title fades in once the large title scrolls away */
+  .navbar {
+    position: sticky; top: 0; z-index: 20;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+    text-align: center; font-weight: 600; font-size: 17px;
+    background: transparent; border-bottom: 0.5px solid transparent;
+    transition: background-color .2s, border-color .2s;
+  }
+  .navbar span { opacity: 0; transition: opacity .2s; }
+  .navbar.scrolled { background: var(--bar); border-bottom-color: var(--sep); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+  .navbar.scrolled span { opacity: 1; }
+
+  .page { max-width: 680px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 48px); }
+  .large { padding: 0 4px 6px; }
+  .large h1 { margin: 0; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: 0.01em; }
+  .large p { margin-top: 6px; color: var(--label2); font-size: 15px; line-height: 20px; }
+
+  /* grouped sections */
+  .section { margin-top: 28px; }
+  .header { padding: 0 16px 7px; font-size: 13px; line-height: 18px; text-transform: uppercase; color: var(--label2); letter-spacing: 0; }
+  .footer { padding: 7px 16px 0; font-size: 13px; line-height: 18px; color: var(--label2); }
+  .group { background: var(--cell); border-radius: 12px; overflow: hidden; }
+  .row { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 16px; min-height: 44px; }
+  .row + .row::before { content: ""; position: absolute; top: 0; right: 0; left: var(--inset, 16px); border-top: 0.5px solid var(--sep); }
+  .row .body { flex: 1; min-width: 0; }
+  .row .title { font-size: 17px; line-height: 22px; }
+  .row .sub { font-size: 15px; line-height: 20px; color: var(--label2); margin-top: 2px; }
+  .row .value { color: var(--label2); font-size: 17px; white-space: nowrap; }
+  .caption { font-size: 12px; line-height: 16px; color: var(--label2); text-transform: uppercase; letter-spacing: 0.02em; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; letter-spacing: 0; }
+
+  /* app-icon style tiles */
+  .tile { flex: none; width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; background: var(--fill); }
+  .tile.sm { width: 30px; height: 30px; border-radius: 7px; }
+  .tile svg { display: block; }
+
+  /* segmented control */
+  .seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--fill); border-radius: 9px; padding: 2px; }
+  .seg button { position: relative; z-index: 1; appearance: none; border: 0; background: none; font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--label); padding: 6px 4px; border-radius: 7px; cursor: pointer; }
+  .seg button[aria-selected="true"] { font-weight: 600; }
+  .seg .thumb { position: absolute; z-index: 0; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 3); border-radius: 7px; background: var(--thumb); box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04); transition: transform .28s cubic-bezier(.3,.7,.2,1); }
+
+  /* stage hero card */
+  .stage-hero { display: flex; gap: 14px; align-items: center; padding: 16px; }
+  .stage-hero .tile { width: 64px; height: 64px; border-radius: 14px; }
+  .stage-hero h2 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; }
+  .chip { display: inline-block; margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--label2); }
+
+  /* product rows */
+  .product { --inset: 80px; align-items: flex-start; padding-top: 12px; padding-bottom: 12px; }
+  .product .brand { font-size: 12px; line-height: 16px; color: var(--label2); text-transform: uppercase; letter-spacing: 0.02em; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .product .name { font-size: 16px; line-height: 21px; font-weight: 600; margin-top: 1px; }
+  .product .sub { font-size: 14px; line-height: 19px; }
+  .badge { color: var(--tint); font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 12px; }
+  .get { flex: none; align-self: center; display: inline-block; min-width: 68px; text-align: center; padding: 6px 14px; border-radius: 999px; background: var(--tint-fill); color: var(--tint); font-size: 15px; font-weight: 700; letter-spacing: 0; }
+  .get:active { opacity: .55; }
+
+  /* routine */
+  .dots { display: flex; gap: 5px; }
+  .dots i { width: 13px; height: 13px; border-radius: 50%; background: var(--fill); display: block; }
+  .dots i.on { background: var(--tint); }
+  .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--tint); color: #fff; font-size: 14px; font-weight: 600; display: grid; place-items: center; }
+  .steps .row { --inset: 54px; }
+
+  /* disclosure rows */
+  details { position: relative; }
+  details + details::before { content: ""; position: absolute; top: 0; right: 0; left: 54px; border-top: 0.5px solid var(--sep); }
+  summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 11px 16px; min-height: 44px; }
+  summary::-webkit-details-marker { display: none; }
+  summary:active { background: var(--press); }
+  summary .title { flex: 1; }
+  .chev { width: 8px; height: 14px; color: var(--label3); transition: transform .2s; flex: none; }
+  details[open] .chev { transform: rotate(90deg); }
+  details .more { padding: 0 16px 14px 58px; color: var(--label2); font-size: 15px; line-height: 21px; }
+
+  .warn-title { color: var(--red); font-weight: 600; }
+  .legal { margin-top: 28px; padding: 0 16px; font-size: 12px; line-height: 17px; color: var(--label2); }
+
+  [data-stage-panel][hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .seg .thumb, .navbar, .navbar span, .chev { transition: none; } }
+</style>
+</head>
+<body>
+<header class="navbar" id="navbar"><span>Layer Order Chart</span></header>
+<main class="page">
+  <div class="large" id="large-title">
+    <h1>Layer Order Chart</h1>
+    <p>From the reel: thinnest first, thickest last. Your morning and night order, and how many layers is enough.</p>
+  </div>
+
+  <section class="section" aria-labelledby="h-rule">
+    <div class="header" id="h-rule">The rule: thin to thick</div>
+    <div class="group">
+      <div class="row" style="--inset: 58px"><span class="tile sm" style="background: #a9d6ea"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 10 C4 7 6 12 9 9 S14 7 15 9 L15 15 L1 15 Z" fill="#fff" fill-opacity=".9"/></svg></span>
+        <div class="body"><div class="title">Toner</div><div class="sub">Watery, goes on first</div></div><span class="value">Thinnest</span></div>
+      <div class="row" style="--inset: 58px"><span class="tile sm" style="background: #e8c46a"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1 C4 6 2 8 2 11 a5 5 0 0 0 10 0 C12 8 10 6 7 1 Z" fill="#fff"/></svg></span>
+        <div class="body"><div class="title">Serum or treatment</div><div class="sub">Light, sinks in next</div></div><span class="value">Thin</span></div>
+      <div class="row" style="--inset: 58px"><span class="tile sm" style="background: var(--sage)"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><rect x="1" y="5" width="14" height="8" rx="2" fill="#fff"/><path d="M3 5 Q8 1 13 5" fill="#fff"/></svg></span>
+        <div class="body"><div class="title">Eye cream, then moisturizer</div><div class="sub">Richer, sits on top</div></div><span class="value">Thick</span></div>
+      <div class="row" style="--inset: 58px"><span class="tile sm" style="background: var(--tan-2)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.5" fill="#fff"/><g stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M8 1 V3 M8 13 V15 M1 8 H3 M13 8 H15"/></g></svg></span>
+        <div class="body"><div class="title">Sunscreen (morning)</div><div class="sub">Always the last skincare step</div></div><span class="value">Last</span></div>
+    </div>
+    <p class="footer">Cream first works like a raincoat: a thin serum on top of it sinks in less. Makeup goes on after sunscreen.</p>
+  </section>
+
+  <section class="section" aria-labelledby="h-stage">
+    <div class="header" id="h-stage">Your order</div>
+    <div class="seg" role="tablist" aria-label="Routine">
+      <span class="thumb" id="seg-thumb"></span>
+      <button role="tab" id="tab-1" aria-controls="stage-1" aria-selected="true" data-stage="1">Morning</button>
+      <button role="tab" id="tab-2" aria-controls="stage-2" aria-selected="false" data-stage="2">Night</button>
+      <button role="tab" id="tab-3" aria-controls="stage-3" aria-selected="false" data-stage="3">How many</button>
+    </div>
+
+    <!-- MORNING -->
+    <div id="stage-1" role="tabpanel" aria-labelledby="tab-1" data-stage-panel="1">
+      <div class="section" style="margin-top: 16px">
+        <div class="group">
+          <div class="stage-hero">
+            <span class="tile" style="background: var(--tan-2)"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="7" fill="#fff"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M17 2 V6 M17 28 V32 M2 17 H6 M28 17 H32 M6 6 L9 9 M25 25 L28 28 M28 6 L25 9 M6 28 L9 25"/></g></svg></span>
+            <div><h2>Morning</h2><span class="chip">5 steps, sunscreen last</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="section" style="margin-top: 16px">
+        <div class="group steps">
+          <div class="row"><span class="num">1</span><div class="body"><div class="title">Wash, pat dry</div><div class="sub">Gentle cleanser or just water. Pat with a towel, don't rub.</div></div></div>
+          <div class="row"><span class="num">2</span><div class="body"><div class="title">Toner</div><div class="sub">A few drops, pressed in with your palms.</div></div></div>
+          <div class="row"><span class="num">3</span><div class="body"><div class="title">Serum</div><div class="sub">Optional in the morning. One is enough.</div></div></div>
+          <div class="row"><span class="num">4</span><div class="body"><div class="title">Moisturizer</div><div class="sub">Around the eyes, tap it on with your ring finger.</div></div></div>
+          <div class="row"><span class="num">5</span><div class="body"><div class="title">Sunscreen</div><div class="sub">The last skincare step, SPF 30 or higher. Makeup goes on top.</div></div></div>
+        </div>
+      </div>
+      <div class="section" style="margin-top: 22px">
+        <div class="header">Toner</div>
+        <div class="group">
+          <div class="row product">
+            <span class="tile" style="background: #a9d6ea"><svg width="20" height="34" viewBox="0 0 20 34" aria-hidden="true"><rect x="6" y="0" width="8" height="7" rx="2" fill="#2b2b2b"/><rect x="2" y="6" width="16" height="28" rx="4" fill="#fff" fill-opacity=".92"/><rect x="5" y="16" width="10" height="8" rx="1" fill="#2b2b2b" fill-opacity=".75"/></svg></span>
+            <div class="body"><div class="brand">haruharu wonder <span class="badge">Main pick</span></div><div class="name">Black Rice Hyaluronic Toner for Sensitive Skin</div><div class="sub">A watery hyaluronic toner made for sensitive skin. The thinnest first step. 5.07 fl oz.</div></div>
+            <a class="get" href="https://www.amazon.com/dp/B0971YC8W1" target="_blank" rel="noopener" aria-label="View haruharu wonder Black Rice Hyaluronic Toner on Amazon">View</a>
+          </div>
+        </div>
+      </div>
+      <div class="section" style="margin-top: 22px">
+        <div class="header">Serum</div>
+        <div class="group">
+          <div class="row product">
+            <span class="tile" style="background: #e8c46a"><svg width="16" height="34" viewBox="0 0 16 34" aria-hidden="true"><rect x="4" y="0" width="8" height="10" rx="3" fill="#2b2b2b"/><rect x="1" y="10" width="14" height="24" rx="3" fill="#fff" fill-opacity=".92"/></svg></span>
+            <div class="body"><div class="brand">The Ordinary</div><div class="name">Hyaluronic Acid 2% + B5 (with Ceramides)</div><div class="sub">A light, fragrance-free hydrating serum. Pack of 2, 1 fl oz each.</div></div>
+            <a class="get" href="https://www.amazon.com/dp/B0DN6NG52J" target="_blank" rel="noopener" aria-label="View The Ordinary Hyaluronic Acid 2% + B5 on Amazon">View</a>
+          </div>
+        </div>
+      </div>
+      <div class="section" style="margin-top: 22px">
+        <div class="header">Moisturizer</div>
+        <div class="group">
+          <div class="row product">
+            <span class="tile" style="background: var(--sage)"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><rect x="2" y="2" width="26" height="8" rx="3" fill="#3f7fc4"/><rect x="3" y="9" width="24" height="15" rx="4" fill="#cfe6f7"/><rect x="8" y="14" width="14" height="5" rx="1" fill="#3f7fc4" fill-opacity=".8"/></svg></span>
+            <div class="body"><div class="brand">Neutrogena</div><div class="name">Hydro Boost Water Gel</div><div class="sub">An oil-free water gel with hyaluronic acid, light under sunscreen. Pack of 2.</div></div>
+            <a class="get" href="https://www.amazon.com/dp/B0CCNGB4CS" target="_blank" rel="noopener" aria-label="View Neutrogena Hydro Boost Water Gel on Amazon">View</a>
+          </div>
+        </div>
+      </div>
+      <div class="section" style="margin-top: 22px">
+        <div class="header">Sunscreen</div>
+        <div class="group">
+          <div class="row product">
+            <span class="tile" style="background: var(--tan-1)"><svg width="20" height="34" viewBox="0 0 20 34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="2" fill="#6f9a6a"/><rect x="2" y="8" width="16" height="26" rx="4" fill="#fff" fill-opacity=".92"/><rect x="5" y="17" width="10" height="8" rx="1" fill="#6f9a6a" fill-opacity=".6"/></svg></span>
+            <div class="body"><div class="brand">haruharu wonder <span class="badge">Main pick</span></div><div class="name">Centella Calm Cloud Face Sunscreen SPF 60+</div><div class="sub">A face sunscreen with centella for the last morning step. 1.69 fl oz.</div></div>
+            <a class="get" href="https://www.amazon.com/dp/B0G41KJ6TT" target="_blank" rel="noopener" aria-label="View haruharu wonder Centella Calm Cloud Face Sunscreen on Amazon">View</a>
+          </div>
+          <div class="row product">
+            <span class="tile" style="background: var(--tan-1)"><svg width="20" height="34" viewBox="0 0 20 34" aria-hidden="true"><rect x="5" y="0" width="10" height="8" rx="2" fill="#3a4a5c"/><rect x="2" y="8" width="16" height="26" rx="3" fill="#fff" fill-opacity=".92"/><rect x="5" y="16" width="10" height="2" rx="1" fill="#3a4a5c"/></svg></span>
+            <div class="body"><div class="brand">EltaMD</div><div class="name">UV Clear Face Sunscreen SPF 46</div><div class="sub">Zinc oxide with niacinamide, oil-free. Sits well under makeup.</div></div>
+            <a class="get" href="https://www.amazon.com/dp/B002MSN3QQ" target="_blank" rel="noopener" aria-label="View EltaMD UV Clear SPF 46 on Amazon">View</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NIGHT -->
+    <div id="stage-2" role="tabpanel" aria-labelledby="tab-2" data-stage-panel="2">
+      <div class="section" style="margin-top: 16px">
+        <div class="group">
+          <div class="stage-hero">
+            <span class="tile" style="background: #5b6b8c"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M20 3 A12 12 0 1 0 27 20 A10 10 0 0 1 20 3 Z" fill="#fff"/></svg></span>
+            <div><h2>Night</h2><span class="chip">Treatment first, cream last</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="section" style="margin-top: 16px">
+        <div class="group steps">
+          <div class="row"><span class="num">1</span><div class="body"><div class="title">Wash, pat dry</div><div class="sub">Take off sunscreen and makeup first.</div></div></div>
+          <div class="row"><span class="num">2</span><div class="body"><div class="title">Treatment or serum</div><div class="sub">A prescribed cream or ointment goes on first, unless its own instructions say otherwise.</div></div></div>
+          <div class="row"><span class="num">3</span><div class="body"><div class="title">Eye cream</div><div class="sub">A rice-grain amount, tapped on with your ring finger along the bone.</div></div></div>
+          <div class="row"><span class="num">4</span><div class="body"><div class="title">Moisturizer</div><div class="sub">The thickest layer, last. No sunscreen at night.</div></div></div>
+        </div>
+      </div>
+      <div class="section" style="margin-top: 22px">
+        <div class="header">Eye cream</div>
+        <div class="group">
+          <div class="row product">
+            <span class="tile" style="background: var(--sage)"><svg width="14" height="34" viewBox="0 0 14 34" aria-hidden="true"><rect x="3" y="0" width="8" height="7" rx="2" fill="#4a7bb7"/><path d="M1 7 H13 L12 34 H2 Z" fill="#fff" fill-opacity=".92"/></svg></span>
+            <div class="body"><div class="brand">CeraVe</div><div class="name">Eye Repair Cream</div><div class="sub">Fragrance-free, with ceramides and niacinamide. 0.5 oz.</div></div>
+            <a class="get" href="https://www.amazon.com/dp/B00JJPMXDO" target="_blank" rel="noopener" aria-label="View CeraVe Eye Repair Cream on Amazon">View</a>
+          </div>
+        </div>
+      </div>
+      <div class="section" style="margin-top: 22px">
+        <div class="header">Moisturizer</div>
+        <div class="group">
+          <div class="row product">
+            <span class="tile" style="background: var(--sage)"><svg width="20" height="34" viewBox="0 0 20 34" aria-hidden="true"><rect x="6" y="0" width="8" height="8" rx="2" fill="#4a7bb7"/><rect x="2" y="8" width="16" height="26" rx="4" fill="#fff" fill-opacity=".92"/><rect x="2" y="20" width="16" height="3" fill="#4a7bb7" fill-opacity=".8"/></svg></span>
+            <div class="body"><div class="brand">CeraVe</div><div class="name">PM Facial Moisturizing Lotion</div><div class="sub">Oil-free, with ceramides and niacinamide. A simple last layer at night.</div></div>
+            <a class="get" href="https://www.amazon.com/dp/B00365DABC" target="_blank" rel="noopener" aria-label="View CeraVe PM Facial Moisturizing Lotion on Amazon">View</a>
+          </div>
+        </div>
+      </div>
+      <p class="footer">The toner and serum from the Morning tab work at night too.</p>
+    </div>
+
+    <!-- HOW MANY -->
+    <div id="stage-3" role="tabpanel" aria-labelledby="tab-3" data-stage-panel="3">
+      <div class="section" style="margin-top: 16px">
+        <div class="group">
+          <div class="stage-hero">
+            <span class="tile" style="background: #e0675e"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><g fill="#fff"><rect x="3" y="20" width="24" height="5" rx="2"/><rect x="3" y="13" width="24" height="5" rx="2" fill-opacity=".8"/><rect x="3" y="6" width="24" height="5" rx="2" fill-opacity=".6"/></g></svg></span>
+            <div><h2>How many is enough</h2><span class="chip">More layers can sting</span></div>
+          </div>
+          <div class="row"><div class="body"><div class="caption">Why</div><div class="title" style="font-size:16px; margin-top:2px">Stacking many products can make skin sting and turn red. Fewer layers are easier on it.</div></div></div>
+          <div class="row"><div class="body"><div class="caption">Tonight</div><div class="title" style="font-size:16px; margin-top:2px">Count how many you layer. If it stings, cut back to the basics.</div></div></div>
+        </div>
+      </div>
+      <div class="section" style="margin-top: 22px">
+        <div class="header">Keep it simple</div>
+        <div class="group steps">
+          <div class="row"><span class="num">1</span><div class="body title">The basics: cleanser, moisturizer, and sunscreen in the morning.</div></div>
+          <div class="row"><span class="num">2</span><div class="body title">One serum at a time is enough.</div></div>
+          <div class="row"><span class="num">3</span><div class="body title">Add one new product at a time and give it a couple of weeks.</div></div>
+          <div class="row"><span class="num">4</span><div class="body title">Stinging, burning or redness that stays: stop the newest product and ask a dermatologist.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="legal">General skincare information, not medical advice. Follow your doctor's instructions for prescribed treatments. Product details come from brand and retailer listings and can change, so check the label.</p>
+</main>
+
+<script>
+  (function () {
+    // segmented control: one stage visible at a time, deep-linkable as #stage-1..3
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.seg [role="tab"]'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[data-stage-panel]'));
+    var thumb = document.getElementById('seg-thumb');
+    function show(n, focus) {
+      n = String(n);
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-stage') === n;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      panels.forEach(function (p) { p.hidden = p.getAttribute('data-stage-panel') !== n; });
+      thumb.style.transform = 'translateX(' + (Number(n) - 1) * 100 + '%)';
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () {
+        var n = t.getAttribute('data-stage');
+        show(n);
+        if (history.replaceState) history.replaceState(null, '', '#stage-' + n);
+      });
+      t.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        var j = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+        show(tabs[j].getAttribute('data-stage'), true);
+      });
+    });
+    function fromHash() {
+      var m = /^#stage-([123])$/.exec(location.hash);
+      show(m ? m[1] : 1);
+    }
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+
+    // nav bar: small title appears once the large title is scrolled away
+    var bar = document.getElementById('navbar');
+    var large = document.getElementById('large-title');
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        bar.classList.toggle('scrolled', !es[0].isIntersecting);
+      }, { rootMargin: '-44px 0px 0px 0px' }).observe(large);
+    }
+  })();
+</script>
+</body>
+</html>
